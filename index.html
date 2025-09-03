@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Citas Veterinaria</title>
+  <meta name="theme-color" content="#0ea5e9" />
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#121a2b;
+      --muted:#8aa0b8;
+      --text:#e7eef7;
+      --accent:#0ea5e9;
+      --accent-2:#22c55e;
+      --danger:#ef4444;
+      --warn:#f59e0b;
+      --shadow:0 10px 25px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, Noto Sans;
+      background:linear-gradient(180deg, #0a0f1c, #0b1220 60%);
+      color:var(--text);
+      min-height:100vh;
+      display:flex; flex-direction:column;
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      background:rgba(10,15,28,.8); backdrop-filter: blur(8px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .wrap{max-width:1024px; margin:0 auto; padding:18px;}
+    .title{
+      display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:.3px;
+    }
+    .title .logo{
+      width:42px; height:42px; display:grid; place-items:center; border-radius:12px;
+      background: radial-gradient(120% 120% at 0% 0%, #47b0ff 0%, #0ea5e9 40%, #0b1220 100%);
+      box-shadow: var(--shadow);
+    }
+    .title h1{font-size:1.25rem; margin:0}
+    .muted{color:var(--muted)}
+
+    .grid{display:grid; gap:18px; grid-template-columns:1fr; margin-top:18px;}
+    @media (min-width:900px){ .grid{grid-template-columns: 380px 1fr} }
+
+    .card{background:var(--card); border:1px solid rgba(255,255,255,.06); border-radius:var(--radius); box-shadow:var(--shadow);}
+    .card h2{margin:0 0 8px 0; font-size:1.05rem}
+    .card .content{padding:18px}
+
+    .pill{display:inline-flex; gap:8px; align-items:center; padding:8px 12px; border-radius:999px;
+      background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); font-size:.85rem;}
+
+    form .row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    form .row-1{display:grid; grid-template-columns:1fr; gap:12px}
+    form label{display:block; font-size:.85rem; margin-bottom:6px; color:var(--muted)}
+    input, select, textarea{
+      width:100%; padding:12px 14px; border-radius:14px; border:1px solid rgba(255,255,255,.08);
+      background:#0d1526; color:var(--text); outline:none; transition: border .2s, box-shadow .2s;
+    }
+    textarea{min-height:88px; resize:vertical}
+    input:focus, select:focus, textarea:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(14,165,233,.2)}
+
+    .actions{display:flex; gap:10px; flex-wrap:wrap}
+    button{border:none; cursor:pointer; padding:12px 14px; border-radius:14px; font-weight:700; letter-spacing:.2px;
+      transition: transform .04s ease, filter .2s ease, box-shadow .2s ease;}
+    button:active{transform: translateY(1px)}
+    .btn-primary{background:linear-gradient(90deg, #0ea5e9, #38bdf8); color:white; box-shadow:var(--shadow)}
+    .btn-secondary{background:rgba(255,255,255,.06); color:var(--text); border:1px solid rgba(255,255,255,.1)}
+    .btn-danger{background:linear-gradient(90deg, #ef4444, #f87171); color:white}
+    .btn-ghost{background:transparent; color:var(--muted)}
+
+    .toolbar{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .toolbar input{max-width:260px}
+
+    .empty{text-align:center; padding:32px; color:var(--muted)}
+    .item{display:grid; grid-template-columns: 1fr auto; gap:10px; padding:14px; border-bottom:1px dashed rgba(255,255,255,.08)}
+    .item:last-child{border-bottom:none}
+    .badge{font-size:.75rem; padding:6px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.12)}
+    .badge.ok{color:#d1fae5; border-color:rgba(34,197,94,.5);}
+    .badge.soon{color:#fef3c7; border-color:rgba(245,158,11,.5);}
+    .badge.past{color:#fecaca; border-color:rgba(239,68,68,.5);}
+
+    .item h3{margin:0 0 6px 0; font-size:1rem}
+    .meta{font-size:.85rem; color:var(--muted)}
+    .tags{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+    .item .btns{display:flex; gap:8px; align-items:center}
+
+    footer{padding:26px; text-align:center; color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="title">
+        <div class="logo" aria-hidden="true">🐾</div>
+        <div>
+          <h1>Citas Veterinaria</h1>
+          <div class="muted" style="font-size:.9rem">Gestor simple de citas para tu clínica</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+
+      <!-- Formulario -->
+      <section class="card">
+        <div class="content">
+          <div class="pill" style="margin-bottom:10px">📅 <strong>Nueva cita</strong></div>
+
+          <form id="apptForm">
+            <div class="row-1">
+              <div>
+                <label for="pet">Nombre de la mascota</label>
+                <div style="display:flex; gap:6px">
+                  <input id="pet" name="pet" placeholder="Firulais" required />
+                  <button type="button" class="btn-secondary" onclick="startVoice('pet')">🎙️</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="owner">Propietario</label>
+                <div style="display:flex; gap:6px">
+                  <input id="owner" name="owner" placeholder="Ana Pérez" required />
+                  <button type="button" class="btn-secondary" onclick="startVoice('owner')">🎙️</button>
+                </div>
+              </div>
+              <div>
+                <label for="phone">Teléfono</label>
+                <input id="phone" name="phone" placeholder="55 1234 5678" pattern="[0-9 +()-]{7,}" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="date">Fecha</label>
+                <input type="date" id="date" name="date" required />
+              </div>
+              <div>
+                <label for="time">Hora</label>
+                <input type="time" id="time" name="time" required />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="vet">Veterinario</label>
+                <input id="vet" name="vet" placeholder="Dra. López" />
+              </div>
+              <div>
+                <label for="type">Tipo</label>
+                <select id="type" name="type">
+                  <option value="Consulta">Consulta</option>
+                  <option value="Vacuna">Vacuna</option>
+                  <option value="Control">Control</option>
+                  <option value="Urgencia">Urgencia</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row-1">
+              <div>
+                <label for="notes">Notas / Síntomas</label>
+                <div style="display:flex; gap:6px">
+                  <textarea id="notes" name="notes" placeholder="Descripción breve"></textarea>
+                  <button type="button" class="btn-secondary" onclick="startVoice('notes')">🎙️</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="actions" style="margin-top:8px">
+              <button class="btn-primary" type="submit" id="saveBtn">Guardar cita</button>
+              <button class="btn-secondary" type="reset" id="resetBtn">Limpiar</button>
+              <button class="btn-ghost" type="button" id="demoBtn">Demo</button>
+            </div>
+
+            <!-- Nuevo botón de dictado global -->
+            <div class="actions" style="margin-top:12px">
+              <button type="button" class="btn-primary" onclick="dictarCita()">🎤 Crear cita por voz</button>
+            </div>
+
+          </form>
+        </div>
+      </section>
+
+      <!-- Lista -->
+      <section class="card">
+        <div class="content">
+          <div class="toolbar" style="margin-bottom:8px">
+            <div class="pill">📋 <strong>Citas</strong></div>
+            <input id="q" placeholder="Buscar por mascota o propietario" />
+            <select id="sort">
+              <option value="dateAsc">Más próximas primero</option>
+              <option value="dateDesc">Más lejanas primero</option>
+              <option value="alpha">A–Z (mascota)</option>
+              <option value="createdDesc">Más recientes (creación)</option>
+            </select>
+          </div>
+          <div id="list"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    Hecho con 🐶🐱 para tu clínica — Datos guardados en tu navegador.
+  </footer>
+
+  <script>
+  // Reconocimiento de voz simple por campo
+  let recognition;
+  function initVoice(){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){alert("Tu navegador no soporta reconocimiento de voz"); return null;}
+    const rec = new SR();
+    rec.lang = "es-ES";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    return rec;
+  }
+  function startVoice(fieldId){
+    if(!recognition) recognition = initVoice();
+    if(!recognition) return;
+    recognition.start();
+    recognition.onresult = e => {
+      const text = e.results[0][0].transcript;
+      document.getElementById(fieldId).value = text;
+    };
+    recognition.onerror = e => console.error("Error voz:", e.error);
+  }
+
+  // Dictado de cita completa
+  function dictarCita(){
+    if(!recognition) recognition = initVoice();
+    if(!recognition) return;
+    recognition.start();
+    console.log("🎤 Escuchando cita completa...");
+
+    recognition.onresult = (e) => {
+      const speech = e.results[0][0].transcript.toLowerCase();
+      console.log("📝 Detectado:", speech);
+
+      // Mascota
+      const petMatch = speech.match(/para ([a-záéíóúñ]+)/);
+      if(petMatch) document.getElementById("pet").value = capitalize(petMatch[1]);
+
+      // Veterinario
+      const vetMatch = speech.match(/con (la doctora|el doctor|dr\.?|dra\.?) ([a-záéíóúñ]+)/);
+      if(vetMatch) document.getElementById("vet").value = vetMatch[2];
+
+      // Fecha
+      if(speech.includes("mañana")){
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate()+1);
+        document.getElementById("date").value = tomorrow.toISOString().slice(0,10);
+      } else {
+        const dateMatch = speech.match(/(\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/);
+        if(dateMatch){
+          const months = {enero:0,febrero:1,marzo:2,abril:3,mayo:4,junio:5,julio:6,agosto:7,septiembre:8,octubre:9,noviembre:10,diciembre:11};
+          const now = new Date();
+          const d = parseInt(dateMatch[1],10);
+          const m = months[dateMatch[2]];
+          const year = now.getFullYear();
+          const dt = new Date(year,m,d);
+          document.getElementById("date").value = dt.toISOString().slice(0,10);
+        }
+      }
+
+      // Hora
+      const timeMatch = speech.match(/(\d{1,2})(?:[:\.]?(\d{2}))?\s*(am|pm)?/);
+      if(timeMatch){
+        let h = parseInt(timeMatch[1],10);
+        let mm = timeMatch[2] || "00";
+        const ampm = timeMatch[3];
+        if(ampm === "pm" && h<12) h += 12;
+        if(ampm === "am" && h===12) h = 0;
+        document.getElementById("time").value = `${h.toString().padStart(2,'0')}:${mm}`;
+      }
+
+      // Notas
+      document.getElementById("notes").value = speech;
+
+      alert("✅ Datos detectados por voz, revisa antes de guardar.");
+    };
+  }
+
+  function capitalize(str){ return str.charAt(0).toUpperCase()+str.slice(1); }
+  </script>
+</body>
+</html>
+<script>
+  // Hotfix de voz: instancia nueva por escucha y parseo sin regex complejas
+  function listenOnceSimple(lang){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){ alert('Tu navegador no soporta reconocimiento de voz. Usa Chrome/Edge en Android o escritorio con HTTPS.'); throw 'no-sr'; }
+    return new Promise((resolve, reject)=>{
+      const r = new SR();
+      r.lang = lang || 'es-MX';
+      r.interimResults = false;
+      r.maxAlternatives = 1;
+      r.onresult = e => { try{r.stop();}catch(e){} resolve(e.results[0][0].transcript); };
+      r.onerror = e => reject(e && e.error || 'speech-error');
+      r.onend = ()=>{};
+      try { r.start(); } catch(err){ reject(err && err.message || err); }
+    });
+  }
+
+  window.startVoice = async function(fieldId){
+    try{
+      let text;
+      try { text = await listenOnceSimple('es-MX'); } catch(e) { text = await listenOnceSimple('es-ES'); }
+      const el = document.getElementById(fieldId);
+      if(el){ el.value = text; el.focus(); }
+    }catch(err){ alert('No se pudo usar el micrófono. Revisa permisos/HTTPS.'); }
+  };
+
+  window.dictarCita = async function(){
+    let s;
+    try { try { s = (await listenOnceSimple('es-MX')).toLowerCase(); } catch(e) { s = (await listenOnceSimple('es-ES')).toLowerCase(); } }
+    catch(err){ alert('No se pudo escuchar. Intenta de nuevo.'); return; }
+
+    function set(id,v){ var el=document.getElementById(id); if(el){ el.value=v; el.focus(); } }
+    function cap(t){ return t ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
+
+    // Mascota (después de "para ")
+    var pIdx = s.indexOf('para ');
+    if(pIdx>=0){ var w = s.slice(pIdx+5).trim().split(' ')[0]; if(w) set('pet', cap(w)); }
+
+    // Veterinario (palabras clave)
+    var markers = ['doctora ','doctor ','dr ','dra '];
+    for (var mk of markers){ var i = s.indexOf('con '+mk); if(i>=0){ var nm = s.slice(i+4+mk.length).trim().split(' ')[0]; if(nm){ set('vet', cap(nm)); } break; } }
+
+    // Tipo de cita
+    if(s.indexOf('vacuna')>=0) set('type','Vacuna');
+    else if(s.indexOf('control')>=0) set('type','Control');
+    else if(s.indexOf('urgencia')>=0) set('type','Urgencia');
+    else if(s.indexOf('consulta')>=0) set('type','Consulta');
+
+    // Fecha: hoy/mañana/pasado mañana (simple)
+    var d = new Date();
+    if(s.indexOf('pasado mañana')>=0) d.setDate(d.getDate()+2);
+    else if(s.indexOf('mañana')>=0) d.setDate(d.getDate()+1);
+    // (para fechas como 15/08 o 15-08 o 15 de agosto, puedes decirlo y luego ajustar manualmente)
+    set('date', new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10));
+
+    // Hora: buscamos primer token con formato hh[:mm]
+    var sanitized = s.replace(/[^0-9:apm ]/g,' ');
+    var tokens = sanitized.split(' ').filter(Boolean);
+    var hour=null, minute='00';
+    for (var t of tokens){
+      if(t.indexOf(':')>0){ var parts=t.split(':'); if(parts[0]&&parts[1]&&parts[0].length<=2&&parts[1].length==2){ hour=parseInt(parts[0],10); minute=parts[1]; break; } }
+      else {
+        var onlyDigits=true; for(var c of t){ if(c<'0'||c>'9'){ onlyDigits=false; break; } }
+        if(onlyDigits && t.length<=2){ hour=parseInt(t,10); break; }
+      }
+    }
+    var ap = (s.indexOf(' pm')>=0||s.indexOf(' p. m')>=0)?'pm':(s.indexOf(' am')>=0||s.indexOf(' a. m')>=0)?'am':null;
+    if(hour!=null){ if(ap==='pm' && hour<12) hour+=12; if(ap==='am' && hour===12) hour=0; set('time', String(hour).padStart(2,'0')+':'+minute); }
+
+    // Notas: guarda el dictado completo
+    set('notes', s);
+
+    alert('✅ Datos detectados por voz. Revisa y guarda.');
+  };
+</script>
+
